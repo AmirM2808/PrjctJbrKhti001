@@ -753,3 +753,58 @@ select,
         flex-direction: column;
     }
 }
+
+/* Dots and Boxes artwork */
+.dots-art { padding: 24px; }
+.mini-dots {
+    display: grid;
+    grid-template-columns: repeat(5, 19px);
+    grid-template-rows: repeat(3, 19px);
+    align-items: center;
+    justify-items: center;
+}
+.mini-dots span {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--primary);
+}
+.mini-dots i {
+    width: 19px; height: 4px; border-radius: 4px;
+    background: #58b5ff;
+}
+.mini-dots b {
+    width: 4px; height: 19px; border-radius: 4px;
+    background: #ff7373;
+}
+.mini-dots em {
+    width: 19px; height: 4px; border-radius: 4px;
+    background: #ff7373;
+}
+
+
+/* ---------- Player profile ---------- */
+.profile-panel{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:22px 0 34px;padding:20px 22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.profile-copy h2{margin:5px 0;font-size:20px}.profile-copy p{margin:0;color:var(--muted);font-size:13px}.profile-form{display:flex;gap:9px;align-items:center;min-width:min(420px,48%)}
+.profile-form input,.player-name-input{width:100%;min-width:0;padding:11px 13px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);color:var(--text);outline:none;transition:border-color .2s,background .2s}
+.profile-form input:focus,.player-name-input:focus{border-color:var(--primary)}
+.player-two-field{display:none}.player-two-field.visible{display:flex}
+.choice-palette{display:flex;gap:8px;flex-wrap:wrap;padding:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px}
+.choice-chip{display:grid;place-items:center;min-width:42px;min-height:40px;padding:6px 9px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font-weight:800;transition:.15s}
+.choice-chip.active{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 1px var(--primary)}
+.choice-chip .choice-color{width:19px;height:19px;border-radius:50%;border:2px solid rgba(127,127,127,.22)}
+@media(max-width:650px){.profile-panel{align-items:stretch;flex-direction:column}.profile-form{min-width:0;width:100%}}
+
+
+/* Profile page and compact game selectors */
+.profile-icon{text-decoration:none;display:grid;place-items:center;font-size:21px}
+.profile-page-card{max-width:620px;margin:30px auto;padding:26px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.profile-page-card h2{margin-top:0}.profile-page-card .profile-form{min-width:0;width:100%;margin-top:18px}
+.profile-page-card .profile-form input{flex:1}
+.profile-panel[hidden]{display:none!important}
+.shape-picker,.color-picker{position:relative;display:inline-flex;align-items:center}
+.picker-current{width:44px;height:42px;display:grid;place-items:center;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);color:var(--text);font-size:24px;cursor:pointer}
+.picker-options{position:absolute;top:calc(100% + 7px);right:0;z-index:30;display:flex;gap:6px;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translateY(5px);transition:.18s}
+.shape-picker:hover .picker-options,.shape-picker:focus-within .picker-options,.color-picker:hover .picker-options,.color-picker:focus-within .picker-options{opacity:1;visibility:visible;transform:none}
+.picker-options button{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:9px;min-width:36px;min-height:36px;cursor:pointer}
+.picker-options button.active{outline:2px solid var(--primary);outline-offset:1px}
+.color-picker .picker-options{flex-direction:column;min-width:140px}.color-picker .picker-options button{display:flex;align-items:center;gap:8px;padding:6px 9px;text-align:right}
+.picker-color-dot{width:16px;height:16px;border-radius:50%;display:inline-block}

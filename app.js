@@ -97,4 +97,28 @@
     }
 
     applyPreferences();
+
+    // Player 1 profile is remembered by this browser only.
+    const profileForm = document.getElementById("profileForm");
+    if (profileForm) {
+        const profileTitle = document.getElementById("profileTitle");
+        const profileDescription = document.getElementById("profileDescription");
+        const profileInput = document.getElementById("profileName");
+        const savedName = (localStorage.getItem("bk-player-name") || "").trim();
+        const renderProfile = name => {
+            if (name) {
+                const panel = document.getElementById("profilePanel");
+                if (panel) panel.hidden = true;
+            }
+        };
+        renderProfile(savedName);
+        profileForm.addEventListener("submit", event => {
+            event.preventDefault();
+            const name = profileInput.value.trim();
+            if (!name) return;
+            localStorage.setItem("bk-player-name", name);
+            renderProfile(name);
+            window.location.href = "index.html";
+        });
+    }
 })();

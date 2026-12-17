@@ -10,28 +10,12 @@
 
     <style>
         /* رنگ جداگانه برای بازیکن اول و دوم */
-        .tic-cell.player-one svg {
-            stroke: var(--primary);
-        }
+        .tic-cell.player-one svg,.tic-cell.player-two svg { stroke: var(--mark-color); }
+        .tic-cell.winner { border-color:var(--mark-color);box-shadow:0 0 18px color-mix(in srgb,var(--mark-color) 55%,transparent); }
+        .tic-cell.winner svg,.tic-cell.player-two.winner svg { stroke:var(--mark-color); }
 
-        .tic-cell.player-two svg {
-            stroke: #e45b70;
-        }
-
-        /* فقط خانه‌های برنده روشن می‌شوند */
-        .tic-cell.winner {
-            background: var(--primary-soft, rgba(120, 90, 220, 0.2));
-            box-shadow: 0 0 18px var(--primary);
-            border-color: var(--primary);
-        }
-
-        .tic-cell.winner svg {
-            stroke: var(--primary);
-        }
-
-        .tic-cell.player-two.winner svg {
-            stroke: #e45b70;
-        }
+        /* خانه‌های برنده با رنگ انتخاب‌شده‌ی صاحب مهره مشخص می‌شوند. */
+        .tic-cell.winner { background: color-mix(in srgb,var(--mark-color) 18%,var(--surface)); }
     </style>
 </head>
 
@@ -43,6 +27,7 @@
     </a>
 
     <div class="topbar-actions">
+        <a class="icon-button profile-icon" href="../profile.html" aria-label="ویرایش اطلاعات کاربری" title="اطلاعات کاربری">♙</a>
         <button class="icon-button" id="themeButton">☀️</button>
 
         <div class="palette-wrap">
@@ -80,23 +65,21 @@
             </div>
 
             <div class="control-group">
-                <label for="playerShape">مهره‌ی بازیکن اول</label>
-                <select id="playerShape">
-                    <option value="x">ضربدر</option>
-                    <option value="o">دایره</option>
-                    <option value="triangle">مثلث</option>
-                    <option value="square">مربع</option>
-                </select>
+                <label>مهره‌ی بازیکن اول</label>
+                <div class="shape-picker" id="playerShapeChoices"><button type="button" class="picker-current" id="playerShapeCurrent" aria-label="مهره فعلی">×</button><div class="picker-options"><button type="button" data-shape="x">×</button><button type="button" data-shape="o">○</button><button type="button" data-shape="triangle">△</button><button type="button" data-shape="square">□</button></div></div>
             </div>
 
             <div class="control-group">
-                <label for="botShape">مهره‌ی بازیکن دوم / ربات</label>
-                <select id="botShape">
-                    <option value="o">دایره</option>
-                    <option value="x">ضربدر</option>
-                    <option value="triangle">مثلث</option>
-                    <option value="square">مربع</option>
-                </select>
+                <label>مهره‌ی بازیکن دوم / ربات</label>
+                <div class="shape-picker" id="botShapeChoices"><button type="button" class="picker-current" id="botShapeCurrent" aria-label="مهره فعلی">○</button><div class="picker-options"><button type="button" data-shape="x">×</button><button type="button" data-shape="o">○</button><button type="button" data-shape="triangle">△</button><button type="button" data-shape="square">□</button></div></div>
+            </div>
+
+            <div class="control-group"><label>رنگ بازیکن اول</label><div class="color-picker" id="ticP1Color"><button type="button" class="picker-current" id="ticP1Current" aria-label="رنگ فعلی بازیکن اول"><span class="picker-color-dot" style="background:#9270ff"></span></button><div class="picker-options"><button type="button" data-color="#9270ff"><i class="picker-color-dot" style="background:#9270ff"></i>بنفش</button><button type="button" data-color="#459cff"><i class="picker-color-dot" style="background:#459cff"></i>آبی</button><button type="button" data-color="#32c99a"><i class="picker-color-dot" style="background:#32c99a"></i>سبز</button><button type="button" data-color="#ff9b52"><i class="picker-color-dot" style="background:#ff9b52"></i>نارنجی</button><button type="button" data-color="#ed70a7"><i class="picker-color-dot" style="background:#ed70a7"></i>صورتی</button></div></div></div>
+            <div class="control-group"><label>رنگ بازیکن دوم / ربات</label><div class="color-picker" id="ticP2Color"><button type="button" class="picker-current" id="ticP2Current" aria-label="رنگ فعلی بازیکن دوم"><span class="picker-color-dot" style="background:#ed70a7"></span></button><div class="picker-options"><button type="button" data-color="#9270ff"><i class="picker-color-dot" style="background:#9270ff"></i>بنفش</button><button type="button" data-color="#459cff"><i class="picker-color-dot" style="background:#459cff"></i>آبی</button><button type="button" data-color="#32c99a"><i class="picker-color-dot" style="background:#32c99a"></i>سبز</button><button type="button" data-color="#ff9b52"><i class="picker-color-dot" style="background:#ff9b52"></i>نارنجی</button><button type="button" data-color="#ed70a7"><i class="picker-color-dot" style="background:#ed70a7"></i>صورتی</button></div></div></div>
+
+            <div class="control-group player-two-field" id="ticPlayerTwoField">
+                <label for="ticPlayerTwoName">اسم بازیکن دوم</label>
+                <input class="player-name-input" id="ticPlayerTwoName" type="text" maxlength="20" placeholder="نام بازیکن دوم">
             </div>
 
             <div class="control-group">
@@ -114,9 +97,6 @@
 
         <div class="tic-board" id="board" style="--board-size:3"></div>
 
-        <div style="text-align:center">
-            <button class="secondary-button" id="restart">شروع دوباره</button>
-        </div>
     </section>
 </main>
 
@@ -127,8 +107,11 @@ const boardElement = document.getElementById("board");
 const statusElement = document.getElementById("status");
 
 const sizeSelect = document.getElementById("boardSize");
-const playerSelect = document.getElementById("playerShape");
-const botSelect = document.getElementById("botShape");
+let playerShape = "x";
+let botShape = "o";
+let playerColors = ["#9270ff", "#ed70a7"];
+const playerTwoNameInput = document.getElementById("ticPlayerTwoName");
+const playerTwoField = document.getElementById("ticPlayerTwoField");
 const modeSelect = document.getElementById("gameMode");
 
 const shapeNames = {
@@ -147,8 +130,6 @@ let owners = [];
 let currentPlayer = 1;
 let gameOver = false;
 
-let playerShape = "x";
-let botShape = "o";
 let mode = "bot";
 
 let winningLine = [];
@@ -263,6 +244,7 @@ function renderBoard() {
                 button.classList.add("player-two");
             }
 
+            button.style.setProperty("--mark-color", playerColors[owners[index] - 1]);
             button.innerHTML = shapeSVG(value);
         }
 
@@ -300,8 +282,8 @@ function finishIfNeeded() {
         if (mode === "two") {
             updateStatus(
                 winner === 1
-                    ? "🎉 بازیکن اول برنده شد!"
-                    : "🎉 بازیکن دوم برنده شد!"
+                    ? `🎉 ${getPlayerName(1)} برنده شد!`
+                    : `🎉 ${getPlayerName(2)} برنده شد!`
             );
         } else {
             updateStatus(
@@ -342,8 +324,8 @@ function play(index) {
 
         updateStatus(
             currentPlayer === 1
-                ? "نوبت بازیکن اول"
-                : "نوبت بازیکن دوم"
+                ? `نوبت ${getPlayerName(1)}`
+                : `نوبت ${getPlayerName(2)}`
         );
 
         renderBoard();
@@ -435,9 +417,8 @@ function startGame() {
     size = Number(sizeSelect.value);
     winLength = getRequiredLength();
 
-    playerShape = playerSelect.value;
-    botShape = botSelect.value;
     mode = modeSelect.value;
+    playerTwoField.classList.toggle("visible", mode === "two");
 
     cells = Array(size * size).fill(null);
     owners = Array(size * size).fill(null);
@@ -448,7 +429,7 @@ function startGame() {
 
     updateStatus(
         mode === "two"
-            ? "نوبت بازیکن اول"
+            ? `نوبت ${getPlayerName(1)}`
             : "نوبت شماست."
     );
 
@@ -459,14 +440,43 @@ function startGame() {
     هر تغییر در تنظیمات بلافاصله بازی را از نو آغاز می‌کند.
 */
 sizeSelect.addEventListener("change", startGame);
-playerSelect.addEventListener("change", startGame);
-botSelect.addEventListener("change", startGame);
+function getPlayerName(player) {
+    if (player === 1) return localStorage.getItem("bk-player-name") || "بازیکن اول";
+    return playerTwoNameInput.value.trim() || "بازیکن دوم";
+}
+
+function bindShapeChoices(containerId, player) {
+    const container = document.getElementById(containerId);
+    const current = document.getElementById(player === 1 ? "playerShapeCurrent" : "botShapeCurrent");
+    container.querySelectorAll("[data-shape]").forEach(button => {
+        button.addEventListener("click", () => {
+            container.querySelectorAll("[data-shape]").forEach(item => item.classList.toggle("active", item === button));
+            current.textContent = button.textContent;
+            if (player === 1) playerShape = button.dataset.shape;
+            else botShape = button.dataset.shape;
+            startGame();
+        });
+    });
+}
+function bindTicColor(id, player) {
+    const wrap = document.getElementById(id);
+    const current = document.getElementById(player === 1 ? "ticP1Current" : "ticP2Current");
+    wrap.querySelectorAll("[data-color]").forEach(button => button.addEventListener("click", () => {
+        playerColors[player - 1] = button.dataset.color;
+        current.querySelector(".picker-color-dot").style.background = button.dataset.color;
+        wrap.querySelectorAll("[data-color]").forEach(item => item.classList.toggle("active", item === button));
+        renderBoard();
+    }));
+}
+bindTicColor("ticP1Color", 1); bindTicColor("ticP2Color", 2);
+bindShapeChoices("playerShapeChoices", 1);
+bindShapeChoices("botShapeChoices", 2);
 modeSelect.addEventListener("change", startGame);
+playerTwoNameInput.addEventListener("input", () => {
+    if (mode === "two" && !gameOver) updateStatus(`نوبت ${getPlayerName(currentPlayer)}`);
+});
 
 document.getElementById("newGame")
-    .addEventListener("click", startGame);
-
-document.getElementById("restart")
     .addEventListener("click", startGame);
 
 startGame();

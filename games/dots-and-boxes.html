@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی نقطه و خط | بازی‌خونه</title>
+<link rel="stylesheet" href="../style.css">
+<script src="../app.js" defer></script>
+<style>
+.dots-panel{max-width:900px;margin:auto}
+.dots-settings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end}
+.dots-settings .control-group{min-width:0}
+.dots-color-palette{display:flex;gap:7px;flex-wrap:wrap;padding:7px;background:var(--surface-2);border:1px solid var(--border);border-radius:11px}
+.dots-color-choice{width:29px;height:29px;border:2px solid transparent;border-radius:9px;cursor:pointer;box-shadow:inset 0 0 0 1px #0002}
+.dots-color-choice.active{outline:2px solid var(--primary);outline-offset:2px}
+.dots-player-name{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text)}
+.score-row{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:22px 0 14px}
+.score-card{padding:12px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);text-align:center;transition:.2s}
+.score-card.active{border-color:var(--player-color);box-shadow:0 0 0 2px color-mix(in srgb,var(--player-color) 25%,transparent)}
+.score-name{display:flex;justify-content:center;align-items:center;gap:8px;font-weight:800}
+.score-swatch{width:12px;height:12px;border-radius:50%;background:var(--player-color)}
+.score-value{font-size:30px;font-weight:900;line-height:1.5;color:var(--player-color);font-variant-numeric:tabular-nums}
+.score-vs{color:var(--muted);font-size:12px;font-weight:800}
+.dots-status{text-align:center;margin:12px 0 20px;color:var(--muted);font-weight:700;min-height:28px}
+.board-wrap{width:min(100%,590px);margin:0 auto 22px;padding:16px;border-radius:18px;background:var(--surface-2);border:1px solid var(--border);overflow:auto}
+.dots-board{--n:6;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));grid-template-rows:repeat(11,minmax(0,1fr));gap:0;width:100%;aspect-ratio:1;min-width:280px;user-select:none}
+.dot{width:100%;height:100%;border-radius:50%;background:var(--muted);align-self:center;justify-self:center;z-index:5;aspect-ratio:1;max-width:15px;max-height:15px;box-shadow:0 1px 3px #0005}
+.edge{border:0;background:transparent;padding:0;min-width:0;min-height:0;position:relative;cursor:pointer;border-radius:6px;z-index:1}
+.edge.h{align-self:center;height:100%;width:100%}
+.edge.v{justify-self:center;width:100%;height:100%}
+.edge::after{content:"";position:absolute;background:var(--border);border-radius:8px;transition:background .12s,transform .12s}
+.edge.h::after{height:7px;left:-50%;right:-50%;top:50%;transform:translateY(-50%);border-radius:8px}
+.edge.v::after{width:7px;top:-50%;bottom:-50%;left:50%;transform:translateX(-50%);border-radius:8px}
+.edge:not(.taken):hover::after{background:var(--primary);filter:brightness(1.15)}
+.edge.taken{cursor:default}
+.edge.taken::after{background:var(--owner-color);box-shadow:0 1px 3px #0003}
+.box-cell{border-radius:3px;transition:background .15s;opacity:.82}
+.dots-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.dots-hint{margin:14px auto 0;max-width:620px;text-align:center;color:var(--muted);font-size:12px;line-height:1.9}
+@media(max-width:760px){.dots-settings{grid-template-columns:repeat(2,minmax(0,1fr))}.dots-panel{padding:16px}.score-card{padding:9px 5px}.score-value{font-size:25px}}
+@media(max-width:420px){.dots-settings{grid-template-columns:1fr 1fr}.board-wrap{padding:7px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <a class="brand" href="../index.html"><span class="brand-icon">🎮</span><span>بازی‌خونه</span></a>
+ <div class="topbar-actions">
+  <a class="icon-button profile-icon" href="../profile.html" aria-label="ویرایش اطلاعات کاربری" title="اطلاعات کاربری">♙</a>
+        <button class="icon-button" id="themeButton" aria-label="تغییر تم">☀️</button>
+  <div class="palette-wrap">
+   <button class="icon-button" id="paletteButton" aria-label="انتخاب رنگ">🎨</button>
+   <div class="palette-menu" id="paletteMenu">
+    <p>انتخاب رنگ اصلی</p>
+    <button class="palette-option" data-palette="violet"><span class="color-dot violet-dot"></span> بنفش</button>
+    <button class="palette-option" data-palette="blue"><span class="color-dot blue-dot"></span> آبی</button>
+    <button class="palette-option" data-palette="green"><span class="color-dot green-dot"></span> سبز</button>
+    <button class="palette-option" data-palette="orange"><span class="color-dot orange-dot"></span> نارنجی</button>
+    <button class="palette-option" data-palette="pink"><span class="color-dot pink-dot"></span> صورتی</button>
+   </div>
+  </div>
+ </div>
+</header>
+<main class="page-content">
+ <a class="back-link" href="../index.html">← بازگشت به منوی اصلی</a>
+ <section class="page-heading"><span class="eyebrow">DOTS AND BOXES</span><h1>بازی نقطه و خط</h1><p>خط‌ها رو به هم وصل کن، مربع بساز و امتیاز جمع کن.</p></section>
+ <section class="panel dots-panel">
+  <div class="dots-settings">
+   <div class="control-group"><label for="mode">حالت بازی</label><select id="mode"><option value="bot">بازی با ربات</option><option value="two">دو نفره</option></select></div>
+   <div class="control-group player-two-field" id="dotsPlayerTwoField"><label for="p2name">اسم بازیکن دوم</label><input class="dots-player-name" id="p2name" type="text" maxlength="20" placeholder="نام بازیکن دوم"></div>
+   <div class="control-group"><label>رنگ بازیکن اول</label><div class="color-picker" id="p1colors"><button type="button" class="picker-current" id="p1current" aria-label="انتخاب رنگ"><span class="picker-color-dot" style="background:#9270ff"></span></button><div class="picker-options"><button type="button" data-color="#9270ff"><i class="picker-color-dot" style="background:#9270ff"></i>بنفش</button><button type="button" data-color="#459cff"><i class="picker-color-dot" style="background:#459cff"></i>آبی</button><button type="button" data-color="#32c99a"><i class="picker-color-dot" style="background:#32c99a"></i>سبز</button><button type="button" data-color="#ff9b52"><i class="picker-color-dot" style="background:#ff9b52"></i>نارنجی</button><button type="button" data-color="#ed70a7"><i class="picker-color-dot" style="background:#ed70a7"></i>صورتی</button></div></div></div>
+   <div class="control-group"><label>رنگ بازیکن دوم</label><div class="color-picker" id="p2colors"><button type="button" class="picker-current" id="p2current" aria-label="انتخاب رنگ"><span class="picker-color-dot" style="background:#ed70a7"></span></button><div class="picker-options"><button type="button" data-color="#9270ff"><i class="picker-color-dot" style="background:#9270ff"></i>بنفش</button><button type="button" data-color="#459cff"><i class="picker-color-dot" style="background:#459cff"></i>آبی</button><button type="button" data-color="#32c99a"><i class="picker-color-dot" style="background:#32c99a"></i>سبز</button><button type="button" data-color="#ff9b52"><i class="picker-color-dot" style="background:#ff9b52"></i>نارنجی</button><button type="button" data-color="#ed70a7"><i class="picker-color-dot" style="background:#ed70a7"></i>صورتی</button></div></div></div>
+  </div>
+  <div class="score-row">
+   <div class="score-card active" id="card1" style="--player-color:#9270ff"><div class="score-name"><span class="score-swatch"></span><span id="label1">بازیکن اول</span></div><div class="score-value" id="score1">۰</div></div>
+   <div class="score-vs">در برابر</div>
+   <div class="score-card" id="card2" style="--player-color:#ed70a7"><div class="score-name"><span class="score-swatch"></span><span id="label2">ربات</span></div><div class="score-value" id="score2">۰</div></div>
+  </div>
+  <p class="dots-status" id="status" aria-live="polite">نوبت بازیکن اول است.</p>
+  <div class="board-wrap"><div class="dots-board" id="board" aria-label="صفحه بازی نقطه و خط"></div></div>
+  <div class="dots-actions"><button class="primary-button" id="newGame">بازی جدید</button></div>
+  <p class="dots-hint">هر بار یک خط بین دو نقطه انتخاب کن. هر بازیکنی که چهار ضلع یک مربع را کامل کند، آن مربع را می‌گیرد و یک امتیاز می‌گیرد؛ در این حالت نوبتش هم حفظ می‌شود.</p>
+ </section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const N=6, BOX=N-1, board=$('board');
+let hEdges,vEdges,owners,scores,turn=1,over=false,mode='bot',botTimer=null;
+const selectedColors=['#9270ff','#ed70a7'];
+const colors=()=>selectedColors;
+const names=()=>[localStorage.getItem('bk-player-name')||'بازیکن اول',mode==='bot'?'ربات':($('p2name').value.trim()||'بازیکن دوم')];
+const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
+function edgeKey(type,r,c){return type==='h'?`h-${r}-${c}`:`v-${r}-${c}`}
+function makeBoard(){
+ board.innerHTML=''; board.style.gridTemplateColumns=`repeat(${N*2-1},minmax(0,1fr))`;board.style.gridTemplateRows=`repeat(${N*2-1},minmax(0,1fr))`;
+ for(let r=0;r<N*2-1;r++)for(let c=0;c<N*2-1;c++){
+  if(r%2===0&&c%2===0){const dot=document.createElement('span');dot.className='dot';dot.style.gridRow=r+1;dot.style.gridColumn=c+1;board.append(dot)}
+  else if(r%2===0){const rr=r/2,cc=(c-1)/2;addEdge('h',rr,cc,r+1,c+1)}
+  else if(c%2===0){const rr=(r-1)/2,cc=c/2;addEdge('v',rr,cc,r+1,c+1)}
+  else{const cell=document.createElement('div');cell.className='box-cell';cell.dataset.box=`${(r-1)/2}-${(c-1)/2}`;cell.style.gridRow=r+1;cell.style.gridColumn=c+1;board.append(cell)}
+ }
+}
+function addEdge(type,r,c,gr,gc){const b=document.createElement('button');b.type='button';b.className=`edge ${type}`;b.dataset.key=edgeKey(type,r,c);b.dataset.type=type;b.dataset.r=r;b.dataset.c=c;b.style.gridRow=gr;b.style.gridColumn=gc;b.setAttribute('aria-label','انتخاب خط');b.addEventListener('click',()=>play(type,r,c));board.append(b)}
+function boxEdges(r,c){return [hEdges[r][c],hEdges[r+1][c],vEdges[r][c],vEdges[r][c+1]]}
+function completedBoxes(type,r,c){const found=[];const candidates=type==='h'?[[r-1,c],[r,c]]:[[r,c-1],[r,c]];for(const [br,bc] of candidates){if(br>=0&&br<BOX&&bc>=0&&bc<BOX&&boxEdges(br,bc).every(Boolean)&&!owners[br][bc])found.push([br,bc])}return found}
+function updateUI(){const cs=colors(),ns=names();$('label1').textContent=ns[0];$('label2').textContent=ns[1];$('score1').textContent=fa(scores[0]);$('score2').textContent=fa(scores[1]);$('card1').style.setProperty('--player-color',cs[0]);$('card2').style.setProperty('--player-color',cs[1]);$('card1').classList.toggle('active',turn===1&&!over);$('card2').classList.toggle('active',turn===2&&!over);$('card2').querySelector('.score-swatch').style.background=cs[1];$('card1').querySelector('.score-swatch').style.background=cs[0];}
+function status(){if(over){const ns=names();$('status').textContent=scores[0]===scores[1]?'بازی مساوی شد!':`برنده: ${scores[0]>scores[1]?ns[0]:ns[1]} 🎉`;return}const ns=names();$('status').textContent=`نوبت ${ns[turn-1]} است${turn===2&&mode==='bot'?'…':''}`}
+function play(type,r,c){if(over||(turn===2&&mode==='bot'))return;const arr=type==='h'?hEdges:vEdges;if(arr[r][c])return;applyMove(type,r,c);if(!over&&turn===2&&mode==='bot')scheduleBot()}
+function applyMove(type,r,c){const arr=type==='h'?hEdges:vEdges;if(arr[r][c])return;arr[r][c]=turn;const el=board.querySelector(`[data-key="${edgeKey(type,r,c)}"]`);if(el){el.classList.add('taken');el.style.setProperty('--owner-color',colors()[turn-1]);el.disabled=true}
+ const boxes=completedBoxes(type,r,c);for(const [br,bc] of boxes){owners[br][bc]=turn;scores[turn-1]++;const cell=board.querySelector(`[data-box="${br}-${bc}"]`);cell.style.background=colors()[turn-1]}
+ if(!boxes.length)turn=3-turn;
+ const total=hEdges.flat().filter(Boolean).length+vEdges.flat().filter(Boolean).length;
+ if(total===2*N*(N-1)){over=true;clearTimeout(botTimer)}
+ updateUI();status();
+}
+function moves(){const list=[];for(let r=0;r<N;r++)for(let c=0;c<BOX;c++)if(!hEdges[r][c])list.push(['h',r,c]);for(let r=0;r<BOX;r++)for(let c=0;c<N;c++)if(!vEdges[r][c])list.push(['v',r,c]);return list}
+function botChoice(){const all=moves();if(!all.length)return null;
+ // اولویت اول: گرفتن مربع آماده
+ for(const m of all){const [t,r,c]=m;if(completedBoxes(t,r,c).length)return m}
+ // سپس خطی که مربع جدیدی را به وضعیت سه‌ضلعی نرساند
+ const safe=all.filter(([t,r,c])=>{const affected=t==='h'?[[r-1,c],[r,c]]:[[r,c-1],[r,c]];return affected.every(([br,bc])=>br<0||br>=BOX||bc<0||bc>=BOX||boxEdges(br,bc).filter(Boolean).length<2)});
+ const pool=safe.length?safe:all;return pool[Math.floor(Math.random()*pool.length)];
+}
+function scheduleBot(){clearTimeout(botTimer);botTimer=setTimeout(()=>{if(over||turn!==2)return;const m=botChoice();if(m)applyMove(...m);},420)}
+function reset(){clearTimeout(botTimer);mode=$('mode').value;$('dotsPlayerTwoField').classList.toggle('visible',mode==='two');hEdges=Array.from({length:N},()=>Array(BOX).fill(0));vEdges=Array.from({length:BOX},()=>Array(N).fill(0));owners=Array.from({length:BOX},()=>Array(BOX).fill(0));scores=[0,0];turn=1;over=false;$('label2').textContent=mode==='bot'?'ربات':'بازیکن دوم';makeBoard();updateUI();status()}
+$('mode').addEventListener('change',reset);$('newGame').addEventListener('click',reset);
+function bindColorPalette(id,index){$(id).querySelectorAll('[data-color]').forEach(button=>button.addEventListener('click',()=>{$(id).querySelectorAll('[data-color]').forEach(item=>item.classList.toggle('active',item===button));selectedColors[index]=button.dataset.color;$(id.replace('colors','current')).querySelector('.picker-color-dot').style.background=button.dataset.color;updateUI();}));}
+bindColorPalette('p1colors',0);bindColorPalette('p2colors',1);$('p2name').addEventListener('input',()=>{updateUI();status()});
+reset();
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@
     </a>
 
     <div class="topbar-actions">
+        <a class="icon-button profile-icon" href="profile.html" aria-label="ویرایش اطلاعات کاربری" title="اطلاعات کاربری">♙</a>
         <button class="icon-button" id="themeButton" aria-label="تغییر تم">☀️</button>
 
         <div class="palette-wrap">
@@ -54,12 +55,24 @@
         <div class="hero-art">🕹️</div>
     </section>
 
+    <section class="profile-panel" id="profilePanel" aria-live="polite">
+        <div class="profile-copy">
+            <span class="eyebrow">PLAYER PROFILE</span>
+            <h2 id="profileTitle">قبل از شروع، اسمت چیه؟</h2>
+            <p id="profileDescription">اسمت فقط روی همین مرورگر ذخیره می‌شه.</p>
+        </div>
+        <form class="profile-form" id="profileForm">
+            <input id="profileName" type="text" maxlength="20" autocomplete="nickname" placeholder="اسم بازیکن اول" required>
+            <button class="primary-button" type="submit">ذخیره اسم</button>
+        </form>
+    </section>
+
     <section class="section-heading">
         <div>
             <span class="eyebrow">LIBRARY</span>
             <h2>کتابخونه‌ی بازی‌ها</h2>
         </div>
-        <span class="game-count">۲ بازی فعال</span>
+        <span class="game-count">۳ بازی فعال</span>
     </section>
 
     <section class="game-grid">
@@ -109,6 +122,23 @@
             </div>
         </a>
 
+        <!-- Dots and Boxes -->
+        <a class="game-card" href="games/dots-and-boxes.html">
+            <div class="game-card-art dots-art">
+                <div class="mini-dots" aria-hidden="true">
+                    <span></span><i></i><span></span><i></i><span></span>
+                    <b></b><em></em><b></b><em></em><b></b>
+                    <span></span><i></i><span></span><i></i><span></span>
+                </div>
+            </div>
+            <div class="game-card-content">
+                <span class="game-tag">استراتژی · دونفره</span>
+                <h3>نقطه و خط</h3>
+                <p>با کامل کردن مربع‌ها امتیاز بگیر و حریفت رو شکست بده.</p>
+                <span class="play-link">شروع بازی <span>←</span></span>
+            </div>
+        </a>
+
         <!-- Future games -->
         <div class="game-card game-card-disabled">
             <div class="game-card-art future-art">♟</div>
@@ -133,7 +163,7 @@
 
     <footer class="footer">
         <span>بازی‌خونه</span>
-        <span>یک جا برای بازی و سرگرمی</span>
+        <span>یک جا برای بازی و سرگرمی · نسخه ۲.۱</span>
     </footer>
 </main>
 </body>
